@@ -1,9 +1,9 @@
 # download-hub
 
-Node.js (Express 5, ESM, single process) download portal, repo `kulinh/download-hub`. Runs on **HKG-1** at `:3000` as systemd `download-hub.service`; public host `download.888vn.net` goes Cloudflare -> tunnel -> nginx `127.0.0.1:8090` vhost -> `:3000` (the app listens on `*:3000`, UFW blocks it publicly). Node v24 on HKG-1.
+Node.js (Express 5, ESM, single process) download portal, repo `kulinh/download-hub`. Runs on **HKG-1** at `:3000` as systemd `download-hub.service`; public host `download.888vn.net` goes Cloudflare -> tunnel -> nginx `127.0.0.1:8090` vhost -> `127.0.0.1:3000` (`src/server.js` binds loopback only). Node v24 on HKG-1.
 
 ## Build and test
-`npm ci && npm test` (vitest); `npm run dev` for local; `npm run check` runs `scripts/check-startup.mjs`. Config comes from environment variables (see `src/config.js`, `deploy/README.md`).
+`npm ci && npm test` (vitest); `npm run dev` for local; `npm run check` runs `scripts/check-startup.mjs`. Config comes from environment variables (see `src/lib/config.js`, `deploy/README.md`).
 
 ## Deploy (from HQ-01)
 - `deploy/deploy.sh` builds `git archive HEAD` (so **commit first**; the HQ-01 checkout has untracked files that are never shipped), runs `npm ci`, `npm test`, `npm prune --omit=dev`, ships `app.tar.gz`, swaps `/opt/download-hub/app` on HKG-1 (previous kept as `app.prev`), restarts, health-checks `/health` and `/`, and restores `app.prev` on failure. Rollback: `deploy/deploy.sh rollback`. Never deploy onto HQ-01.
